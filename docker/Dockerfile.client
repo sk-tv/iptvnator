@@ -17,7 +17,7 @@ ARG BUILD_COMMIT=""
 ARG DEFAULT_M3U_URL=""
 RUN node tools/build/inject-build-commit.mjs \
     && pnpm nx build web --configuration=pwa \
-    && node -e 'const fs=require("node:fs"); const p="dist/apps/web/assets/app-config.js"; const url=process.env.DEFAULT_M3U_URL || ""; fs.writeFileSync(p, "window.__IPTVNATOR_CONFIG__ = "+JSON.stringify({DEFAULT_M3U_URL:url})+";\\n");' 
+    && node -e 'const fs=require("node:fs"); const p="dist/apps/web/assets/app-config.js"; const url=process.env.DEFAULT_M3U_URL || ""; fs.writeFileSync(p, "window.__IPTVNATOR_CONFIG__ = "+JSON.stringify({DEFAULT_M3U_URL:url})+";\n");' 
 
 FROM nginx:alpine
 COPY docker/nginx.client.conf /etc/nginx/conf.d/default.conf
