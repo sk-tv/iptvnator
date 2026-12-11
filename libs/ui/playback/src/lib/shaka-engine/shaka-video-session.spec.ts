@@ -48,6 +48,105 @@ describe('ShakaVideoSession', () => {
         expect(issues).toEqual([]);
     });
 
+    it('keeps cross-site credentials disabled for Shaka DASH requests', async () => {
+        const environment = createFakeShakaEnvironment();
+        const session = createSession(environment);
+        session.start(video, 'https://provider.example/manifest.mpd');
+        await flush();
+
+        const player = environment.instances[0];
+        expect(player.requestFilters).toHaveLength(1);
+
+        const request: { allowCrossSiteCredentials?: boolean } = {};
+        player.requestFilters[0](0, request);
+        expect(request.allowCrossSiteCredentials).toBe(false);
+    });
+
+    it('propagates the signed __hdnea__ token from the manifest URL to DASH segments', async () => {
+        const environment = createFakeShakaEnvironment();
+        const session = createSession(environment);
+        const token =
+            '__hdnea__=st=1797006990~exp=1797028590~acl=/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/*~hmac=sample-signature';
+        const manifestUrl =
+            `https://jiotvpllive.cdn.jio.com/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/index.mpd?${token}`;
+        session.start(video, manifestUrl);
+        await flush();
+
+        const filter = environment.instances[0].requestFilters[0];
+        const manifest = {
+            uris: [manifestUrl],
+            allowCrossSiteCredentials: true,
+        };
+        filter(0, manifest);
+        expect(manifest.uris).toEqual([manifestUrl]);
+        expect(manifest.allowCrossSiteCredentials).toBe(false);
+
+        const audioSegment = {
+            uris: [
+                'https://jiotvpllive.cdn.jio.com/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/dash/Colors_Marathi_HD_BTS-audio_108035_mar=108000.dash',
+            ],
+        };
+        filter(1, audioSegment);
+        expect(audioSegment.uris).toEqual([
+            `https://jiotvpllive.cdn.jio.com/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/dash/Colors_Marathi_HD_BTS-audio_108035_mar=108000.dash?${token}`,
+        ]);
+
+        const segmentWithExistingQuery = {
+            uris: ['https://provider.example/chunk.m4s?part=1'],
+        };
+        filter(1, segmentWithExistingQuery);
+        expect(segmentWithExistingQuery.uris).toEqual([
+            `https://provider.example/chunk.m4s?part=1&${token}`,
+        ]);
+
+        const alreadyAuthenticatedSegment = {
+            uris: [`https://provider.example/chunk.m4s?${token}`],
+        };
+        filter(1, alreadyAuthenticatedSegment);
+        expect(alreadyAuthenticatedSegment.uris).toEqual([
+            `https://provider.example/chunk.m4s?${token}`,
+        ]);
+    });
+
+    it('forwards an EXTHTTP cookie to manifests, segments and license requests', async () => {
+        const environment = createFakeShakaEnvironment();
+        const session = createSession(environment);
+        const cookie = '__hdnea__=sample-token';
+        session.start(
+            video,
+            'https://provider.example/manifest.mpd',
+            undefined,
+            cookie
+        );
+        await flush();
+
+        const filter = environment.instances[0].requestFilters[0];
+        const manifest = {
+            headers: {} as Record<string, string>,
+            uris: ['https://provider.example/manifest.mpd'],
+        };
+        filter(0, manifest);
+        expect(manifest.uris).toEqual([
+            'https://provider.example/manifest.mpd?__hdnea__=sample-token',
+        ]);
+
+        const segment = {
+            headers: {} as Record<string, string>,
+            uris: ['https://provider.example/chunk-1.m4s?part=1'],
+        };
+        filter(1, segment);
+        expect(segment.uris).toEqual([
+            'https://provider.example/chunk-1.m4s?part=1&__hdnea__=sample-token',
+        ]);
+
+        const license = {
+            headers: {} as Record<string, string>,
+            uris: ['https://provider.example/license'],
+        };
+        filter(2, license);
+        expect(license.uris).toEqual(['https://provider.example/license']);
+    });
+
     it('configures ClearKey keys before load for supported DRM', async () => {
         const environment = createFakeShakaEnvironment();
         const drm: ChannelDrm = {

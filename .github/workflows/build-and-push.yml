@@ -1,0 +1,97 @@
+name: Build IPTVnator Client and Backend Images
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'apps/web/**'
+      - 'apps/web-backend/**'
+      - 'libs/**'
+      - 'docker/Dockerfile.client'
+      - 'docker/Dockerfile.backend'
+      - 'docker/nginx.client.conf'
+      - 'global.d.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'nx.json'
+      - 'tsconfig.base.json'
+      - '.github/workflows/build-and-push.yml'
+  workflow_dispatch:
+
+env:
+  CLIENT_IMAGE: ghcr.io/${{ github.repository_owner }}/iptvnator-client
+  BACKEND_IMAGE: ghcr.io/${{ github.repository_owner }}/iptvnator-backend
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GHCR_PAT }}
+
+      - name: Build and push client-only ARM64 image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/Dockerfile.client
+          push: true
+          platforms: linux/arm64
+          build-args: |
+            BUILD_COMMIT=${{ github.sha }}
+            DEFAULT_M3U_URL=${{ secrets.DEFAULT_M3U_URL }}
+            BACKEND_URL=/api
+          tags: |
+            ${{ env.CLIENT_IMAGE }}:latest
+            ${{ env.CLIENT_IMAGE }}:build-${{ github.run_number }}
+            ${{ env.CLIENT_IMAGE }}:${{ github.sha }}
+          cache-from: type=registry,ref=${{ env.CLIENT_IMAGE }}:cache
+          cache-to: type=registry,ref=${{ env.CLIENT_IMAGE }}:cache,mode=max
+
+      - name: Update frontend image in ArgoCD repo
+        uses: swapnilkuwar/gitops-yaml-updater-action@v2
+        with:
+          repo: sk-studies/argocd-app
+          file: envs/prod/iptvnator-service.yaml
+          key: "image.tag"
+          value: build-${{ github.run_number }}
+          token: ${{ secrets.GHCR_PAT }}
+
+      - name: Build and push stateless backend ARM64 image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./docker/Dockerfile.backend
+          push: true
+          platforms: linux/arm64
+          build-args: |
+            BUILD_COMMIT=${{ github.sha }}
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:latest
+            ${{ env.BACKEND_IMAGE }}:build-${{ github.run_number }}
+            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+          cache-from: type=registry,ref=${{ env.BACKEND_IMAGE }}:cache
+          cache-to: type=registry,ref=${{ env.BACKEND_IMAGE }}:cache,mode=max
+
+      - name: Update backend image in ArgoCD repo
+        uses: swapnilkuwar/gitops-yaml-updater-action@v2
+        with:
+          repo: sk-studies/argocd-app
+          file: envs/prod/iptvnator-backend-service.yaml
+          key: "image.tag"
+          value: build-${{ github.run_number }}
+          token: ${{ secrets.GHCR_PAT }}

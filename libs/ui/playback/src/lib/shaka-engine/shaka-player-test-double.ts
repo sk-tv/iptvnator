@@ -3,6 +3,7 @@ import type {
     ShakaModuleLike,
     ShakaModuleLoader,
     ShakaPlayerLike,
+    ShakaRequestFilter,
     ShakaTextTrackLike,
     ShakaVariantTrackLike,
 } from './shaka-module.types';
@@ -41,6 +42,21 @@ export class FakeShakaPlayer implements ShakaPlayerLike {
     stallNextLoad = false;
     loadResult: Promise<unknown> = Promise.resolve();
     private pendingLoadReject: ((error: unknown) => void) | null = null;
+    readonly requestFilters: ShakaRequestFilter[] = [];
+
+    getNetworkingEngine() {
+        return {
+            registerRequestFilter: (filter: ShakaRequestFilter) => {
+                this.requestFilters.push(filter);
+            },
+            unregisterRequestFilter: (filter: ShakaRequestFilter) => {
+                const index = this.requestFilters.indexOf(filter);
+                if (index >= 0) this.requestFilters.splice(index, 1);
+            },
+            registerResponseFilter: (_filter: unknown) => undefined,
+            unregisterResponseFilter: (_filter: unknown) => undefined,
+        };
+    }
 
     attach(mediaElement: HTMLMediaElement): Promise<unknown> {
         this.attachedTo = mediaElement;
