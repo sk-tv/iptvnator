@@ -32,6 +32,8 @@ export interface Channel {
     };
     radio: string;
     drm?: ChannelDrm;
+    /** Explicit per-channel HTTP cookie parsed from an M3U #EXTHTTP entry. */
+    cookie?: string;
     /** Raw M3U block of the entry as preserved by the playlist parser. */
     raw?: string;
 }

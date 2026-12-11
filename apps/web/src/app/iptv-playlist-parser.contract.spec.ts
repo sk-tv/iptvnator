@@ -107,6 +107,23 @@ describe('iptv-playlist-parser contract (4gray fork)', () => {
         );
     });
 
+    it('preserves #EXTHTTP cookie directives in item raw', () => {
+        const result = parse(
+            [
+                '#EXTM3U',
+                '#EXTHTTP:{"cookie":"__hdnea__=sample-token"}',
+                '#EXTINF:-1,Authenticated DASH',
+                'https://provider.example/manifest.mpd',
+                '',
+            ].join('\n')
+        );
+
+        expect(result.items).toHaveLength(1);
+        expect(result.items[0].raw).toContain(
+            '#EXTHTTP:{"cookie":"__hdnea__=sample-token"}'
+        );
+    });
+
     it('preserves #KODIPROP lines placed before #EXTINF in item raw', () => {
         // Kodi property lines apply to the NEXT entry; the DASH/ClearKey
         // support extracts license config from item.raw (#1225).

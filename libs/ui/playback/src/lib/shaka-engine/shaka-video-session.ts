@@ -68,7 +68,12 @@ export class ShakaVideoSession {
     constructor(private readonly config: ShakaVideoSessionConfig) {}
 
     /** Starts DASH playback of `url` on `video`. Synchronous entry point. */
-    start(video: HTMLVideoElement, url: string, drm?: ChannelDrm): void {
+    start(
+        video: HTMLVideoElement,
+        url: string,
+        drm?: ChannelDrm,
+        cookie?: string
+    ): void {
         if (this.destroyed) {
             return;
         }
@@ -91,7 +96,7 @@ export class ShakaVideoSession {
             if (this.isStale(generation)) {
                 return;
             }
-            await this.startPlayback(generation, video, url, drm);
+            await this.startPlayback(generation, video, url, drm, cookie);
         });
     }
 
@@ -127,7 +132,8 @@ export class ShakaVideoSession {
         generation: number,
         video: HTMLVideoElement,
         url: string,
-        drm: ChannelDrm | undefined
+        drm: ChannelDrm | undefined,
+        cookie: string | undefined
     ): Promise<void> {
         let module: ShakaModuleLike;
         try {
@@ -154,13 +160,24 @@ export class ShakaVideoSession {
         const player = new module.Player();
         this.player = player;
 
-        // DASH manifests, segments and license requests may be hosted on a
-        // different origin from the IPTVnator UI. Allow the browser to attach
-        // cookies for those request URLs; the provider must also return
-        // credentialed CORS headers for the IPTVnator origin.
+        // Keep cross-site credentials disabled so wildcard CORS responses
+        // remain valid. Forward EXTHTTP tokens as URL query parameters only;
+        // browsers do not permit JavaScript to set the Cookie request header.
         const networkingEngine = player.getNetworkingEngine?.() ?? null;
-        networkingEngine?.registerRequestFilter((_type, request) => {
-            request.allowCrossSiteCredentials = true;
+        const channelCookie = cookie?.trim();
+        networkingEngine?.registerRequestFilter((type, request) => {
+            request.allowCrossSiteCredentials = false;
+            if (!channelCookie || (type !== 0 && type !== 1)) {
+                return;
+            }
+
+            request.uris = (request.uris ?? []).map((uri) => {
+                if (uri.includes(channelCookie)) {
+                    return uri;
+                }
+                const separator = uri.includes('?') ? '&' : '?';
+                return `${uri}${separator}${channelCookie}`;
+            });
         });
 
         this.manifestMetadata = new ShakaManifestMetadata(

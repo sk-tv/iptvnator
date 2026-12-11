@@ -62,6 +62,15 @@ jobs:
           cache-from: type=registry,ref=${{ env.CLIENT_IMAGE }}:cache
           cache-to: type=registry,ref=${{ env.CLIENT_IMAGE }}:cache,mode=max
 
+      - name: Update frontend image in ArgoCD repo
+        uses: swapnilkuwar/gitops-yaml-updater-action@v2
+        with:
+          repo: sk-studies/argocd-app
+          file: envs/prod/iptvnator-service.yaml
+          key: "image.tag"
+          value: build-${{ github.run_number }}
+          token: ${{ secrets.GHCR_PAT }}
+
       - name: Build and push stateless backend ARM64 image
         uses: docker/build-push-action@v5
         with:
@@ -78,17 +87,8 @@ jobs:
           cache-from: type=registry,ref=${{ env.BACKEND_IMAGE }}:cache
           cache-to: type=registry,ref=${{ env.BACKEND_IMAGE }}:cache,mode=max
 
-      - name: Update frontend image in ArgoCD repo
-        uses: swapnilkuwar/gitops-yaml-updater-action@v1
-        with:
-          repo: sk-studies/argocd-app
-          file: envs/prod/iptvnator-service.yaml
-          key: "image.tag"
-          value: build-${{ github.run_number }}
-          token: ${{ secrets.GHCR_PAT }}
-
       - name: Update backend image in ArgoCD repo
-        uses: swapnilkuwar/gitops-yaml-updater-action@v1
+        uses: swapnilkuwar/gitops-yaml-updater-action@v2
         with:
           repo: sk-studies/argocd-app
           file: envs/prod/iptvnator-backend-service.yaml
