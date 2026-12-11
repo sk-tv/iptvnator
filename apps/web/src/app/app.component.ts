@@ -25,12 +25,14 @@ import { take } from 'rxjs';
 import {
     ParentalLockService,
     RuntimeCapabilitiesService,
+    DataService,
     SettingsStore,
     EpgSourceSettingsService,
 } from '@iptvnator/services';
 import {
     Language,
     Settings,
+    PLAYLIST_PARSE_BY_URL,
     STORE_KEY,
     Theme,
     normalizeAppLanguage,
@@ -82,6 +84,7 @@ export class AppComponent implements OnInit {
     private readonly dateLocales = inject(AppDateLocaleService);
     private router = inject(Router);
     private store = inject(Store);
+    private readonly dataService = inject(DataService);
     private translate = inject(TranslateService);
     private settingsService = inject(SettingsService);
     private settingsStore = inject(SettingsStore);
@@ -241,6 +244,23 @@ export class AppComponent implements OnInit {
                 const playlists = this.store.selectSignal(
                     selectAllPlaylistsMeta
                 )();
+
+                // A client-only image can bake in a public default M3U URL.
+                // Import it once per browser profile, and avoid duplicates when
+                // the user has already added that URL manually.
+                const defaultM3uUrl =
+                    window.__IPTVNATOR_CONFIG__?.DEFAULT_M3U_URL?.trim();
+                if (
+                    defaultM3uUrl &&
+                    !playlists.some((playlist) => playlist.url === defaultM3uUrl)
+                ) {
+                    this.dataService.sendIpcEvent(PLAYLIST_PARSE_BY_URL, {
+                        url: defaultM3uUrl,
+                        title: 'Default playlist',
+                        autoRefresh: true,
+                    });
+                }
+
                 if (
                     !playlists.some((playlist) => playlist.autoRefresh === true)
                 )

@@ -153,8 +153,18 @@ export class ShakaVideoSession {
 
         const player = new module.Player();
         this.player = player;
+
+        // DASH manifests, segments and license requests may be hosted on a
+        // different origin from the IPTVnator UI. Allow the browser to attach
+        // cookies for those request URLs; the provider must also return
+        // credentialed CORS headers for the IPTVnator origin.
+        const networkingEngine = player.getNetworkingEngine?.() ?? null;
+        networkingEngine?.registerRequestFilter((_type, request) => {
+            request.allowCrossSiteCredentials = true;
+        });
+
         this.manifestMetadata = new ShakaManifestMetadata(
-            player.getNetworkingEngine?.() ?? null,
+            networkingEngine,
             drm?.licenseType
         );
         this.bindPlayerListeners(player, generation, url);

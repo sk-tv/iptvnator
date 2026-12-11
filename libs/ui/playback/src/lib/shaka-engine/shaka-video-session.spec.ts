@@ -48,6 +48,20 @@ describe('ShakaVideoSession', () => {
         expect(issues).toEqual([]);
     });
 
+    it('enables cross-site credentials for Shaka DASH requests', async () => {
+        const environment = createFakeShakaEnvironment();
+        const session = createSession(environment);
+        session.start(video, 'https://provider.example/manifest.mpd');
+        await flush();
+
+        const player = environment.instances[0];
+        expect(player.requestFilters).toHaveLength(1);
+
+        const request: { allowCrossSiteCredentials?: boolean } = {};
+        player.requestFilters[0](0, request);
+        expect(request.allowCrossSiteCredentials).toBe(true);
+    });
+
     it('configures ClearKey keys before load for supported DRM', async () => {
         const environment = createFakeShakaEnvironment();
         const drm: ChannelDrm = {
