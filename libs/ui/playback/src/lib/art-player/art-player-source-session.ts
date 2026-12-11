@@ -37,8 +37,6 @@ export interface ArtPlayerSourceSessionConfig {
     emitPlaybackIssue: (issue: PlaybackDiagnostic) => void;
     /** DRM config of the active channel, used by the DASH (`mpd`) engine. */
     getDrm?: () => ChannelDrm | undefined;
-    /** Explicit HTTP cookie from the active M3U channel. */
-    getCookie?: () => string | undefined;
     /** Test seam for the lazily imported shaka-player module. */
     loadShaka?: ShakaModuleLoader;
 }
@@ -227,12 +225,7 @@ export class ArtPlayerSourceSession {
         this.prepareForSourceChange();
         const session = this.getShakaSession();
         this.bindControlsSource({ kind: 'shaka', session });
-        session.start(
-            video,
-            url,
-            this.config.getDrm?.(),
-            this.config.getCookie?.()
-        );
+        session.start(video, url, this.config.getDrm?.());
     }
 
     private startNative(video: HTMLVideoElement, url: string): void {

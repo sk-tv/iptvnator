@@ -127,8 +127,7 @@ export class ShakaVideoSession {
     start(
         video: HTMLVideoElement,
         url: string,
-        drm?: ChannelDrm,
-        cookie?: string
+        drm?: ChannelDrm
     ): void {
         if (this.destroyed) {
             return;
@@ -152,7 +151,7 @@ export class ShakaVideoSession {
             if (this.isStale(generation)) {
                 return;
             }
-            await this.startPlayback(generation, video, url, drm, cookie);
+            await this.startPlayback(generation, video, url, drm);
         });
     }
 
@@ -188,8 +187,7 @@ export class ShakaVideoSession {
         generation: number,
         video: HTMLVideoElement,
         url: string,
-        drm: ChannelDrm | undefined,
-        cookie: string | undefined
+        drm: ChannelDrm | undefined
     ): Promise<void> {
         let module: ShakaModuleLike;
         try {
@@ -217,16 +215,13 @@ export class ShakaVideoSession {
         this.player = player;
 
         // Keep cross-site credentials disabled so wildcard CORS responses
-        // remain valid. Forward EXTHTTP tokens as URL query parameters only;
-        // browsers do not permit JavaScript to set the Cookie request header.
+        // remain valid. Propagate the signed manifest token as a URL parameter.
         const networkingEngine = player.getNetworkingEngine?.() ?? null;
         // Jio's signed __hdnea__ token is supplied on the manifest URL. Shaka
         // resolves DASH segment URLs without inheriting that query string, so
         // carry the original signed parameter onto every manifest/segment
-        // request. EXTHTTP channel metadata remains a fallback for providers
-        // that supply the token separately.
-        const authQueryParameter =
-            extractHdneaQueryParameter(url) ?? cookie?.trim();
+        // request.
+        const authQueryParameter = extractHdneaQueryParameter(url);
         networkingEngine?.registerRequestFilter((type, request) => {
             request.allowCrossSiteCredentials = false;
             if (!authQueryParameter || (type !== 0 && type !== 1)) {

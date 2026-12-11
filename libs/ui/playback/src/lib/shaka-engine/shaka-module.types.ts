@@ -52,7 +52,6 @@ export type { ShakaErrorLike } from '@iptvnator/playback/util';
 
 export interface ShakaRequestLike {
     allowCrossSiteCredentials?: boolean;
-    headers?: Record<string, string>;
     uris?: string[];
 }
 

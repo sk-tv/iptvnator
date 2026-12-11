@@ -228,12 +228,7 @@ export class HtmlVideoPlayerComponent implements OnInit, OnChanges, OnDestroy {
                 );
                 const session = this.getShakaSession();
                 this.bindControlsSource({ kind: 'shaka', session });
-                session.start(
-                    this.videoPlayer.nativeElement,
-                    url,
-                    channel.drm,
-                    channel.cookie
-                );
+                session.start(this.videoPlayer.nativeElement, url, channel.drm);
                 if (channel.drm && !channel.drm.supported) {
                     // No source is loaded for unsupported DRM; reset the
                     // element so the previous stream cannot resume playing

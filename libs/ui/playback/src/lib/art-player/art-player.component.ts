@@ -167,7 +167,6 @@ export class ArtPlayerComponent implements OnInit, OnDestroy, OnChanges {
             showCaptions: () => this.showCaptions(),
             emitPlaybackIssue: (issue) => this.playbackIssue.emit(issue),
             getDrm: () => this.channel().drm,
-            getCookie: () => this.channel().cookie,
         });
         this.sourceSession = sourceSession;
 
