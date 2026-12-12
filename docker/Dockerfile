@@ -26,7 +26,9 @@ COPY . .
 ARG BUILD_COMMIT=""
 RUN node tools/build/inject-build-commit.mjs
 
-RUN pnpm nx build web --configuration=pwa
+ARG DEFAULT_M3U_URL=""
+RUN pnpm nx build web --configuration=pwa \
+    && node -e 'const fs=require("node:fs"); fs.writeFileSync("dist/apps/web/assets/default-m3u-url.json", JSON.stringify(process.env.DEFAULT_M3U_URL || ""));'
 RUN pnpm nx build web-backend
 
 # better-sqlite3 is a native addon. This stage is NOT pinned to
@@ -54,7 +56,7 @@ WORKDIR /opt/iptvnator
 ENV PORT=3000
 ENV BACKEND_URL=/api
 ENV CLIENT_URL=http://localhost:4333
-ENV IPTVNATOR_STORAGE=server
+ENV IPTVNATOR_STORAGE=none
 ENV IPTVNATOR_DATA_DIR=/data
 
 COPY --from=build /usr/src/app/dist/apps/web /usr/share/nginx/html
