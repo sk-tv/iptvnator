@@ -62,89 +62,41 @@ describe('ShakaVideoSession', () => {
         expect(request.allowCrossSiteCredentials).toBe(false);
     });
 
-    it('propagates the signed __hdnea__ token from the manifest URL to DASH segments', async () => {
+    it('honors explicit same-origin DASH query forwarding without sending the opt-in marker', async () => {
         const environment = createFakeShakaEnvironment();
         const session = createSession(environment);
-        const token =
-            '__hdnea__=st=1797006990~exp=1797028590~acl=/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/*~hmac=sample-signature';
         const manifestUrl =
-            `https://jiotvpllive.cdn.jio.com/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/index.mpd?${token}`;
-        session.start(video, manifestUrl);
+            'https://provider.example/manifest.mpd?token=a%2Fb%3D&other=private';
+        session.start(video, manifestUrl + '#iptvnator-forward-query=token');
         await flush();
 
-        const filter = environment.instances[0].requestFilters[0];
-        const manifest = {
-            uris: [manifestUrl],
-            allowCrossSiteCredentials: true,
-        };
-        filter(0, manifest);
-        expect(manifest.uris).toEqual([manifestUrl]);
-        expect(manifest.allowCrossSiteCredentials).toBe(false);
-
-        const audioSegment = {
+        const player = environment.instances[0];
+        expect(player.loadedUrls).toEqual([manifestUrl]);
+        const request = {
             uris: [
-                'https://jiotvpllive.cdn.jio.com/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/dash/Colors_Marathi_HD_BTS-audio_108035_mar=108000.dash',
+                'https://provider.example/chunk.m4s?part=1',
+                'https://other.example/chunk.m4s',
             ],
         };
-        filter(1, audioSegment);
-        expect(audioSegment.uris).toEqual([
-            `https://jiotvpllive.cdn.jio.com/bpk-tv/Colors_Marathi_HD_BTS/WDVLive/dash/Colors_Marathi_HD_BTS-audio_108035_mar=108000.dash?${token}`,
-        ]);
-
-        const segmentWithExistingQuery = {
-            uris: ['https://provider.example/chunk.m4s?part=1'],
-        };
-        filter(1, segmentWithExistingQuery);
-        expect(segmentWithExistingQuery.uris).toEqual([
-            `https://provider.example/chunk.m4s?part=1&${token}`,
-        ]);
-
-        const alreadyAuthenticatedSegment = {
-            uris: [`https://provider.example/chunk.m4s?${token}`],
-        };
-        filter(1, alreadyAuthenticatedSegment);
-        expect(alreadyAuthenticatedSegment.uris).toEqual([
-            `https://provider.example/chunk.m4s?${token}`,
+        player.requestFilters[0](1, request);
+        expect(request.uris).toEqual([
+            'https://provider.example/chunk.m4s?part=1&token=a%2Fb%3D',
+            'https://other.example/chunk.m4s',
         ]);
     });
 
-    it('forwards an EXTHTTP cookie to manifests, segments and license requests', async () => {
+    it('does not forward parameters for an unmarked DASH stream', async () => {
         const environment = createFakeShakaEnvironment();
         const session = createSession(environment);
-        const cookie = '__hdnea__=sample-token';
         session.start(
             video,
-            'https://provider.example/manifest.mpd',
-            undefined,
-            cookie
+            'https://provider.example/manifest.mpd?token=sample'
         );
         await flush();
 
-        const filter = environment.instances[0].requestFilters[0];
-        const manifest = {
-            headers: {} as Record<string, string>,
-            uris: ['https://provider.example/manifest.mpd'],
-        };
-        filter(0, manifest);
-        expect(manifest.uris).toEqual([
-            'https://provider.example/manifest.mpd?__hdnea__=sample-token',
-        ]);
-
-        const segment = {
-            headers: {} as Record<string, string>,
-            uris: ['https://provider.example/chunk-1.m4s?part=1'],
-        };
-        filter(1, segment);
-        expect(segment.uris).toEqual([
-            'https://provider.example/chunk-1.m4s?part=1&__hdnea__=sample-token',
-        ]);
-
-        const license = {
-            headers: {} as Record<string, string>,
-            uris: ['https://provider.example/license'],
-        };
-        filter(2, license);
-        expect(license.uris).toEqual(['https://provider.example/license']);
+        const request = { uris: ['https://provider.example/chunk.m4s'] };
+        environment.instances[0].requestFilters[0](1, request);
+        expect(request.uris).toEqual(['https://provider.example/chunk.m4s']);
     });
 
     it('configures ClearKey keys before load for supported DRM', async () => {

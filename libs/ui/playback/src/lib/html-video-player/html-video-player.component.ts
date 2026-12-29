@@ -253,8 +253,7 @@ export class HtmlVideoPlayerComponent implements OnInit, OnChanges, OnDestroy {
                 session.start(
                     this.videoPlayer.nativeElement,
                     url,
-                    channel.drm,
-                    channel.cookie
+                    channel.drm
                 );
                 if (channel.drm && !channel.drm.supported) {
                     // No source is loaded for unsupported DRM; reset the

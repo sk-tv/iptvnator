@@ -2628,6 +2628,22 @@ does not change the saved player preference. Clear DASH needs this routing too.
   `http://localhost` (dev/PWA) both satisfy. Widevine/FairPlay are out of
   scope (castLabs fork + VMP signing).
 
+**Opt-in DASH query authorization:** some authorized manifest URLs carry query
+parameters that their same-origin segment URLs also require. To opt in, append
+a client-only fragment listing the exact parameter names, for example:
+
+```text
+https://provider.example/manifest.mpd?token=sample&format=mpd#iptvnator-forward-query=token
+```
+
+The Shaka session strips the marker before loading and copies only the named,
+nonempty, unambiguous source query pairs without re-encoding them. Forwarding
+applies to absolute HTTPS manifest and segment URLs on the original origin
+(same scheme, hostname and port); it never overwrites existing parameters or
+adds them to license requests or another origin. Unmarked streams, cookies and
+other request headers are not forwarded. The app does not issue, renew or
+validate authorization tokens. This is not a general cross-origin proxy.
+
 **Testing:** offline VP9+Opus CENC fixtures in
 `apps/web-e2e/src/fixtures/dash/` (generated with ffmpeg + Shaka Packager —
 see the README there for why), e2e suites `web-e2e:src/dash-clearkey.e2e.ts`
