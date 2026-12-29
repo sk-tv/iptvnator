@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "Nowe źródło zostało zapisane, ale nie udało się wczytać jego kanałów, więc lista odtwarzania nadal pokazuje kanały z poprzedniego źródła. Sprawdź źródło i zapisz ponownie, aby spróbować jeszcze raz.",
                 "AUTO_UPDATE": "Automatyczna aktualizacja",
                 "AUTO_UPDATE_DESCRIPTION": "Jeśli funkcja automatycznego odświeżania jest aktywna, lista odtwarzania będzie automatycznie aktualizowana przy każdym uruchomieniu aplikacji.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "Po włączeniu automatycznej aktualizacji lista odtwarzania jest odświeżana co 12 godzin, gdy aplikacja jest otwarta. Zaległe aktualizacje są wykonywane po powrocie.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "Odświeżaj kanały na żywo przy uruchamianiu",
                 "CUSTOM_USER_AGENT": "Niektórzy dostawcy IPTV wymagają określonego agenta użytkownika, aby odtworzyć ich listę odtwarzania.",
                 "EXPORT_PLAYLIST": "Eksportuj listę odtwarzania jako m3u",

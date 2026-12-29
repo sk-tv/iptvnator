@@ -33,6 +33,8 @@ export interface Channel {
     };
     radio: string;
     drm?: ChannelDrm;
+    /** Explicit per-channel HTTP cookie parsed from an M3U #EXTHTTP entry. */
+    cookie?: string;
     /** Engine learned from the stream bytes; see `ResolvedPortalPlayback`. */
     sourceKind?: PlaybackStreamSourceKind;
     /** CORS mode of the media element; set only for a cross-origin retry. */

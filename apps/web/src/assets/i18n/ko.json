@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "새 소스는 저장되었지만 채널을 불러오지 못해 재생목록에 이전 소스의 채널이 계속 표시됩니다. 소스를 확인하고 다시 저장하여 재시도하세요.",
                 "AUTO_UPDATE": "자동 업데이트",
                 "AUTO_UPDATE_DESCRIPTION": "자동 새로 고침 기능이 활성화되면 앱이 시작될 때마다 재생 목록이 자동으로 업데이트됩니다.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "자동 업데이트를 활성화하면 앱이 열려 있는 동안 12시간마다 재생 목록이 갱신됩니다. 놓친 업데이트는 앱으로 돌아올 때 실행됩니다.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "시작할 때 실시간 채널 새로고침",
                 "CUSTOM_USER_AGENT": "일부 IPTV 공급자는 재생 목록을 재생하기 위해 특정 사용자 에이전트가 필요합니다.",
                 "EXPORT_PLAYLIST": "재생목록을 m3u로 내보내기",

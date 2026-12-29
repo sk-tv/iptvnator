@@ -102,6 +102,30 @@ describe('PwaService', () => {
         jest.restoreAllMocks();
     });
 
+    it.each([true, false])(
+        'preserves the URL import auto-refresh preference (%s)',
+        (autoRefresh) => {
+            jest.spyOn(service, 'getPlaylistFromUrl').mockReturnValue(
+                of({ _id: 'parsed', autoRefresh: false } as Playlist)
+            );
+
+            service.fetchFromUrl({
+                url: 'https://provider.test/list.m3u',
+                title: 'Default playlist',
+                autoRefresh,
+            });
+
+            expect(TestBed.inject(Store).dispatch).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    playlist: expect.objectContaining({
+                        title: 'Default playlist',
+                        autoRefresh,
+                    }),
+                })
+            );
+        }
+    );
+
     it.each([undefined, 'Captured agent'])(
         'binds a delayed refresh result to its requested URL and User-Agent (%s)',
         async (userAgent) => {

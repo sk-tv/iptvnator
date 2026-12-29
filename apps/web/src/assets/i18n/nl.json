@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "De nieuwe bron is opgeslagen, maar de kanalen konden niet worden geladen. De afspeellijst toont daarom nog de kanalen van de vorige bron. Controleer de bron en sla opnieuw op om het nog eens te proberen.",
                 "AUTO_UPDATE": "Automatisch bijwerken",
                 "AUTO_UPDATE_DESCRIPTION": "Als automatisch bijwerken is ingeschakeld, wordt de afspeellijst bij elke start van de app vernieuwd.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "Als automatisch bijwerken is ingeschakeld, wordt de afspeellijst elke 12 uur vernieuwd zolang de app open is. Gemiste updates worden uitgevoerd wanneer je terugkeert.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "Livekanalen vernieuwen bij het opstarten",
                 "CUSTOM_USER_AGENT": "Sommige IPTV-providers vereisen een specifieke user-agent om de afspeellijst af te spelen.",
                 "EXPORT_PLAYLIST": "Exporteer afspeellijst als m3u",

@@ -129,6 +129,10 @@ export class PlaylistInfoComponent {
         return this.runtime.supportsDesktopFileSave;
     }
 
+    get supportsWebAutoRefresh(): boolean {
+        return this.runtime.isPwa;
+    }
+
     /**
      * True once a device ID has actually reached the portal, which is the
      * point of no return: the stock server pins the first non-empty

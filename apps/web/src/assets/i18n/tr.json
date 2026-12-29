@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "Yeni kaynak kaydedildi ancak kanalları yüklenemedi; bu nedenle oynatma listesi hâlâ önceki kaynağın kanallarını gösteriyor. Kaynağı kontrol edin ve yeniden denemek için tekrar kaydedin.",
                 "AUTO_UPDATE": "Otomatik Güncelleme",
                 "AUTO_UPDATE_DESCRIPTION": "Otomatik yenileme işlevi etkinleştirilirse, uygulama her başlatıldığında oynatma listesi otomatik olarak güncellenecektir.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "Otomatik güncelleme etkinleştirildiğinde, uygulama açıkken oynatma listesi 12 saatte bir yenilenir. Kaçırılan güncellemeler geri döndüğünüzde yapılır.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "Başlangıçta canlı kanalları yenile",
                 "CUSTOM_USER_AGENT": "Bazı IPTV sağlayıcıları, oynatma listelerini oynatmak için belirli bir kullanıcı aracısına ihtiyaç duyar.",
                 "EXPORT_PLAYLIST": "Oynatma listesini m3u olarak dışa aktar",

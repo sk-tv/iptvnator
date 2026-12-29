@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "新來源已儲存，但無法載入其頻道，因此播放清單仍顯示先前來源的頻道。請檢查來源並再次儲存以重試。",
                 "AUTO_UPDATE": "自動更新",
                 "AUTO_UPDATE_DESCRIPTION": "如果啟動自動重新整理功能，則每次啟動應用程式時都將自動更新播放清單。",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "啟用自動更新後，應用程式開啟時播放清單每 12 小時重新整理一次。錯過的更新會在您返回應用程式時執行。",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "啟動時重新整理直播頻道",
                 "CUSTOM_USER_AGENT": "部分 IPTV 服務提供者需要特定的 User-Agent 才能播放他們的播放清單。",
                 "EXPORT_PLAYLIST": "以 m3u 格式匯出播放清單",

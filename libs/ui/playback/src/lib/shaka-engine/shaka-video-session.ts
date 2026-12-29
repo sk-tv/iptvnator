@@ -31,6 +31,62 @@ export interface ShakaVideoSessionConfig {
 
 const DASH_MIME_TYPE = 'application/dash+xml';
 
+/**
+ * Returns the original, unmodified __hdnea__ query pair from a manifest URL.
+ * Keeping the raw pair preserves the provider's signed token exactly.
+ */
+function extractHdneaQueryParameter(url: string): string | undefined {
+    const query = url.split('#', 1)[0].split('?').slice(1).join('?');
+    if (!query) {
+        return undefined;
+    }
+
+    for (const parameter of query.split('&')) {
+        const separator = parameter.indexOf('=');
+        const rawName =
+            separator === -1 ? parameter : parameter.slice(0, separator);
+        try {
+            if (decodeURIComponent(rawName) === '__hdnea__') {
+                return parameter;
+            }
+        } catch {
+            // Ignore malformed query names and continue looking.
+        }
+    }
+
+    return undefined;
+}
+
+function hasHdneaQueryParameter(url: string): boolean {
+    const query = url.split('#', 1)[0].split('?').slice(1).join('?');
+    if (!query) {
+        return false;
+    }
+
+    return query.split('&').some((parameter) => {
+        const separator = parameter.indexOf('=');
+        const rawName =
+            separator === -1 ? parameter : parameter.slice(0, separator);
+        try {
+            return decodeURIComponent(rawName) === '__hdnea__';
+        } catch {
+            return false;
+        }
+    });
+}
+
+function appendAuthQueryParameter(url: string, parameter: string): string {
+    if (hasHdneaQueryParameter(url)) {
+        return url;
+    }
+
+    const hashIndex = url.indexOf('#');
+    const hash = hashIndex === -1 ? '' : url.slice(hashIndex);
+    const requestUrl = hashIndex === -1 ? url : url.slice(0, hashIndex);
+    const separator = requestUrl.includes('?') ? '&' : '?';
+    return `${requestUrl}${separator}${parameter}${hash}`;
+}
+
 const PLAYER_REFRESH_EVENTS = [
     'loaded',
     'trackschanged',
@@ -68,7 +124,12 @@ export class ShakaVideoSession {
     constructor(private readonly config: ShakaVideoSessionConfig) {}
 
     /** Starts DASH playback of `url` on `video`. Synchronous entry point. */
-    start(video: HTMLVideoElement, url: string, drm?: ChannelDrm): void {
+    start(
+        video: HTMLVideoElement,
+        url: string,
+        drm?: ChannelDrm,
+        cookie?: string
+    ): void {
         if (this.destroyed) {
             return;
         }
@@ -91,7 +152,7 @@ export class ShakaVideoSession {
             if (this.isStale(generation)) {
                 return;
             }
-            await this.startPlayback(generation, video, url, drm);
+            await this.startPlayback(generation, video, url, drm, cookie);
         });
     }
 
@@ -127,7 +188,8 @@ export class ShakaVideoSession {
         generation: number,
         video: HTMLVideoElement,
         url: string,
-        drm: ChannelDrm | undefined
+        drm: ChannelDrm | undefined,
+        cookie: string | undefined
     ): Promise<void> {
         let module: ShakaModuleLike;
         try {
@@ -153,8 +215,31 @@ export class ShakaVideoSession {
 
         const player = new module.Player();
         this.player = player;
+
+        // Keep cross-site credentials disabled so wildcard CORS responses
+        // remain valid. Forward EXTHTTP tokens as URL query parameters only;
+        // browsers do not permit JavaScript to set the Cookie request header.
+        const networkingEngine = player.getNetworkingEngine?.() ?? null;
+        // Jio's signed __hdnea__ token is supplied on the manifest URL. Shaka
+        // resolves DASH segment URLs without inheriting that query string, so
+        // carry the original signed parameter onto every manifest/segment
+        // request. EXTHTTP channel metadata remains a fallback for providers
+        // that supply the token separately.
+        const authQueryParameter =
+            extractHdneaQueryParameter(url) ?? cookie?.trim();
+        networkingEngine?.registerRequestFilter((type, request) => {
+            request.allowCrossSiteCredentials = false;
+            if (!authQueryParameter || (type !== 0 && type !== 1)) {
+                return;
+            }
+
+            request.uris = (request.uris ?? []).map((uri) =>
+                appendAuthQueryParameter(uri, authQueryParameter)
+            );
+        });
+
         this.manifestMetadata = new ShakaManifestMetadata(
-            player.getNetworkingEngine?.() ?? null,
+            networkingEngine,
             drm?.licenseType
         );
         this.bindPlayerListeners(player, generation, url);

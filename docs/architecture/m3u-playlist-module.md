@@ -398,6 +398,14 @@ reports an error and leaves the saved catalog in place.
 `false` after it has reported a failed download or write, so callers learn the
 outcome through `PLAYLIST_UPDATE`.
 
+The web app checks opted-in remote M3U sources on startup, once a minute
+while visible, and when the tab becomes visible or the connection returns.
+A source is due 12 hours after its last successful update (or initial import).
+The scheduler uses the same guarded refresh action as manual refresh, processes
+sources sequentially, and retries failed sources after an hour without replacing
+the saved catalog. It stops when the app is closed; overdue sources refresh on
+return. Electron keeps its startup refresh behavior.
+
 ## Changing an M3U source
 
 Saving a new URL or file path in the playlist details dialog persists the

@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "Az új forrást sikerült menteni, a csatornáit azonban nem lehetett betölteni. A lejátszási lista ezért továbbra is a korábbi forrás csatornáit mutatja. Ellenőrizze a forrás adatait, majd ismételje meg a mentést.",
                 "AUTO_UPDATE": "Automatikus frissítés",
                 "AUTO_UPDATE_DESCRIPTION": "Az automatikus frissítés bekapcsolásakor a lejátszási lista az alkalmazás minden indításakor automatikusan frissül.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "Az automatikus frissítés bekapcsolásakor a lejátszási lista 12 óránként frissül, amíg az alkalmazás nyitva van. Az elmaradt frissítések visszatéréskor futnak le.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "Élő tévécsatornák frissítése indításkor",
                 "CUSTOM_USER_AGENT": "Egyes IPTV-szolgáltatóknál a lejátszási lista használatához meghatározott User-Agent HTTP-fejléc szükséges.",
                 "EXPORT_PLAYLIST": "Lejátszási lista exportálása M3U-fájlként",

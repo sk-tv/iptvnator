@@ -1,6 +1,7 @@
 import { startAppMenuActions } from './services/app-menu-actions';
 import {
     Component,
+    DestroyRef,
     effect,
     inject,
     Injector,
@@ -26,12 +27,14 @@ import { take } from 'rxjs';
 import {
     ParentalLockService,
     RuntimeCapabilitiesService,
+    DataService,
     SettingsStore,
     EpgSourceSettingsService,
 } from '@iptvnator/services';
 import {
     Language,
     Settings,
+    PLAYLIST_PARSE_BY_URL,
     STORE_KEY,
     Theme,
     normalizeAppLanguage,
@@ -89,6 +92,7 @@ export class AppComponent implements OnInit {
     private readonly dateLocales = inject(AppDateLocaleService);
     private router = inject(Router);
     private store = inject(Store);
+    private readonly dataService = inject(DataService);
     private translate = inject(TranslateService);
     private settingsService = inject(SettingsService);
     private settingsStore = inject(SettingsStore);
@@ -101,6 +105,7 @@ export class AppComponent implements OnInit {
     private playlistOpenRequests = inject(PlaylistOpenRequestService);
     private runtime = inject(RuntimeCapabilitiesService);
     private readonly injector = inject(Injector);
+    private readonly destroyRef = inject(DestroyRef);
     private readonly workspaceShellActions = inject(WORKSPACE_SHELL_ACTIONS);
     private readonly contextDrawer = inject(WorkspaceShellContextDrawerService);
 
@@ -259,9 +264,52 @@ export class AppComponent implements OnInit {
                 take(1) // Only trigger once on app startup
             )
             .subscribe(() => {
-                const playlists = this.store.selectSignal(
+                const getPlaylists = this.store.selectSignal(
                     selectAllPlaylistsMeta
-                )();
+                );
+                const playlists = getPlaylists();
+
+                // A client-only image can bake in a public default M3U URL.
+                // Import it once per browser profile, and avoid duplicates when
+                // the user has already added that URL manually.
+                const defaultM3uUrl =
+                    window.__IPTVNATOR_CONFIG__?.DEFAULT_M3U_URL?.trim();
+                if (
+                    defaultM3uUrl &&
+                    !playlists.some((playlist) => playlist.url === defaultM3uUrl)
+                ) {
+                    this.dataService.sendIpcEvent(PLAYLIST_PARSE_BY_URL, {
+                        url: defaultM3uUrl,
+                        title: 'Default playlist',
+                        autoRefresh: true,
+                    });
+                }
+
+                if (this.runtime.isPwa) {
+                    void import('./services/pwa-auto-refresh')
+                        .then(({ startPwaAutoRefresh }) => {
+                            if (this.destroyRef.destroyed) return;
+                            const stop = startPwaAutoRefresh({
+                                getPlaylists,
+                                refresh: async (playlist) => {
+                                    const { PlaylistRefreshActionService } =
+                                        await import('@iptvnator/playlist/shared/ui');
+                                    return this.injector
+                                        .get(PlaylistRefreshActionService)
+                                        .refreshM3uSource(playlist);
+                                },
+                            });
+                            this.destroyRef.onDestroy(stop);
+                        })
+                        .catch((error: unknown) =>
+                            logger.error(
+                                'Could not start web playlist refresh.',
+                                error
+                            )
+                        );
+                    return;
+                }
+
                 if (
                     !playlists.some((playlist) => playlist.autoRefresh === true)
                 )

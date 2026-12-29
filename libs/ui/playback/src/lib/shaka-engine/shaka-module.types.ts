@@ -50,12 +50,25 @@ export interface ShakaVariantTrackLike {
 
 export type { ShakaErrorLike } from '@iptvnator/playback/util';
 
+export interface ShakaRequestLike {
+    allowCrossSiteCredentials?: boolean;
+    headers?: Record<string, string>;
+    uris?: string[];
+}
+
+export type ShakaRequestFilter = (
+    type: number,
+    request: ShakaRequestLike
+) => void;
+
 export type ShakaResponseFilter = (
     type: number,
     response: { data: BufferSource }
 ) => void;
 
 export interface ShakaNetworkingEngineLike {
+    registerRequestFilter(filter: ShakaRequestFilter): void;
+    unregisterRequestFilter(filter: ShakaRequestFilter): void;
     registerResponseFilter(filter: ShakaResponseFilter): void;
     unregisterResponseFilter(filter: ShakaResponseFilter): void;
 }

@@ -12,7 +12,7 @@ const fs = require('node:fs');
 fs.writeFileSync(
     '/usr/share/nginx/html/assets/app-config.js',
     `window.__IPTVNATOR_CONFIG__ = ${JSON.stringify(
-        { BACKEND_URL: process.env.BACKEND_URL || '/api' },
+        { BACKEND_URL: process.env.BACKEND_URL || '/api', DEFAULT_M3U_URL: JSON.parse(fs.readFileSync('/usr/share/nginx/html/assets/default-m3u-url.json', 'utf8')) },
         null,
         2
     )};\n`

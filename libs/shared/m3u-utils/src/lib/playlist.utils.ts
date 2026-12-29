@@ -418,7 +418,40 @@ export const createPlaylistObject = (
     };
 };
 
-/** A parsed item as a playlist stores it: with its id, inherited header catch-up, and any KODIPROP DRM. */
+/** Extract explicit HTTP cookie metadata from an M3U entry. */
+function extractHttpCookieFromRaw(raw: string | undefined): string | undefined {
+    if (!raw) {
+        return undefined;
+    }
+
+    for (const line of raw.split(/\r?\n/)) {
+        const match = line.trim().match(/^#EXTHTTP\s*:\s*(.+)$/i);
+        if (!match) {
+            continue;
+        }
+
+        try {
+            const value: unknown = JSON.parse(match[1]);
+            if (
+                value &&
+                typeof value === 'object' &&
+                'cookie' in value &&
+                typeof value.cookie === 'string'
+            ) {
+                const cookie = value.cookie.trim();
+                if (cookie) {
+                    return cookie;
+                }
+            }
+        } catch {
+            // Ignore malformed provider metadata and keep the channel usable.
+        }
+    }
+
+    return undefined;
+}
+
+/** A parsed item as a playlist stores it: with its id, inherited header catch-up, and any KODIPROP DRM or HTTP cookie metadata. */
 export function createPlaylistItem(
     item: ParsedPlaylistItem,
     id: string,
@@ -426,10 +459,12 @@ export function createPlaylistItem(
 ) {
     const normalized = applyM3uHeaderCatchup(item, headerCatchup);
     const drm = extractDrmFromRaw(normalized.raw);
+    const cookie = extractHttpCookieFromRaw(normalized.raw);
     return {
         ...normalized,
         id,
         ...(drm ? { drm } : {}),
+        ...(cookie ? { cookie } : {}),
     };
 }
 

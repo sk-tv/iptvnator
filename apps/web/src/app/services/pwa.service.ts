@@ -318,13 +318,13 @@ export class PwaService extends DataService {
                 })
             )
             .subscribe((response: Playlist) => {
-                const playlist = title
-                    ? {
-                          ...response,
-                          filename: title,
-                          title,
-                      }
-                    : response;
+                const playlist = {
+                    ...response,
+                    ...(title ? { filename: title, title } : {}),
+                    ...(typeof payload.autoRefresh === 'boolean'
+                        ? { autoRefresh: payload.autoRefresh }
+                        : {}),
+                };
 
                 this.store.dispatch(
                     PlaylistActions.handleAddingPlaylistByUrl({

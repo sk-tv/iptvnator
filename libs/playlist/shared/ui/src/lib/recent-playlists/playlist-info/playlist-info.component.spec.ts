@@ -46,6 +46,7 @@ describe('PlaylistInfoComponent', () => {
     };
     let runtime: {
         isElectron: boolean;
+        isPwa: boolean;
         supportsDesktopFileSave: boolean;
         supportsXtreamSqliteDataSource: boolean;
     };
@@ -105,6 +106,7 @@ describe('PlaylistInfoComponent', () => {
         };
         runtime = {
             isElectron: false,
+            isPwa: true,
             supportsDesktopFileSave: false,
             supportsXtreamSqliteDataSource: false,
         };
@@ -209,6 +211,34 @@ describe('PlaylistInfoComponent', () => {
         fixture = TestBed.createComponent(PlaylistInfoComponent);
         component = fixture.componentInstance;
     }
+
+    it('offers 12-hour auto-update for a remote M3U source in the browser', () => {
+        createComponent();
+        fixture.detectChanges();
+
+        expect(
+            fixture.nativeElement.querySelector(
+                'mat-checkbox[formControlName="autoRefresh"]'
+            )
+        ).not.toBeNull();
+        expect(fixture.nativeElement.textContent).toContain(
+            'HOME.PLAYLISTS.INFO_DIALOG.AUTO_UPDATE_WEB_DESCRIPTION'
+        );
+    });
+
+    it('does not offer web auto-update for an uploaded M3U file', () => {
+        TestBed.overrideProvider(MAT_DIALOG_DATA, {
+            useValue: { ...playlist, url: undefined, filePath: '/list.m3u' },
+        });
+        createComponent();
+        fixture.detectChanges();
+
+        expect(
+            fixture.nativeElement.querySelector(
+                'mat-checkbox[formControlName="autoRefresh"]'
+            )
+        ).toBeNull();
+    });
 
     it('saves Xtream playlist details through playlist metadata in the browser context', async () => {
         const xtreamPlaylist = {

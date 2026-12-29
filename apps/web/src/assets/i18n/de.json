@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "Die neue Quelle ist gespeichert, aber ihre Sender konnten nicht geladen werden. Die Playlist zeigt daher weiterhin die Sender der vorherigen Quelle. Überprüfen Sie die Quelle und speichern Sie erneut, um es noch einmal zu versuchen.",
                 "AUTO_UPDATE": "Auto-update",
                 "AUTO_UPDATE_DESCRIPTION": "Wenn die Auto-Refresh-Funktion aktiviert ist, wird die Wiedergabeliste bei jedem Start der Anwendung automatisch aktualisiert.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "Wenn die automatische Aktualisierung aktiviert ist, wird die Wiedergabeliste alle 12 Stunden aktualisiert, solange die App geöffnet ist. Ausstehende Aktualisierungen werden bei der Rückkehr nachgeholt.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "Live-TV beim Start aktualisieren",
                 "CUSTOM_USER_AGENT": "Einige IPTV-Anbieter benötigen einen bestimmten 'User-Agent', um ihre Playlist abspielen zu können.",
                 "EXPORT_PLAYLIST": "Als m3u exportieren",

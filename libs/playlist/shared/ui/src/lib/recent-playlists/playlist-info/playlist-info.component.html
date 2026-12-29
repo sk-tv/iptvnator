@@ -748,10 +748,10 @@
                         </section>
                     }
                     @if (
-                        isDesktop &&
                         !playlist.serverUrl &&
                         !playlist.portalUrl &&
-                        (playlist.url || playlist.filePath)
+                        ((isDesktop && (playlist.url || playlist.filePath)) ||
+                            (supportsWebAutoRefresh && playlist.url))
                     ) {
                         <mat-checkbox
                             class="w-full"
@@ -764,7 +764,9 @@
                         </mat-checkbox>
                         <p>
                             {{
-                                'HOME.PLAYLISTS.INFO_DIALOG.AUTO_UPDATE_DESCRIPTION'
+                                (isDesktop
+                                    ? 'HOME.PLAYLISTS.INFO_DIALOG.AUTO_UPDATE_DESCRIPTION'
+                                    : 'HOME.PLAYLISTS.INFO_DIALOG.AUTO_UPDATE_WEB_DESCRIPTION')
                                     | translate
                             }}
                         </p>

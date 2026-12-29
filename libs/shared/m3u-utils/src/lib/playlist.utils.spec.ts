@@ -157,6 +157,29 @@ describe('playlist utils', () => {
         });
     });
 
+    it('preserves per-channel cookies from EXTHTTP playlist metadata', () => {
+        const channel = createChannel(
+            'cookie-channel',
+            'https://provider.example/manifest.mpd'
+        );
+        const playlist = createPlaylistObject('Cookie playlist', {
+            items: [
+                {
+                    ...channel,
+                    raw: [
+                        '#EXTHTTP:{"cookie":"__hdnea__=sample-token"}',
+                        '#EXTINF:-1,Channel',
+                        'https://provider.example/manifest.mpd',
+                    ].join('\n'),
+                },
+            ],
+        });
+
+        expect(playlist.playlist.items[0].cookie).toBe(
+            '__hdnea__=sample-token'
+        );
+    });
+
     it('stores detected M3U EPG URLs on the created playlist', () => {
         const playlist = createPlaylistObject('Playlist with EPG', {
             header: {

@@ -198,6 +198,7 @@
                 "SOURCE_LOAD_FAILED": "A nova fonte foi guardada, mas não foi possível carregar os seus canais, por isso a playlist ainda mostra os canais da fonte anterior. Verifica a fonte e guarda novamente para tentar outra vez.",
                 "AUTO_UPDATE": "Atualização automática",
                 "AUTO_UPDATE_DESCRIPTION": "Se a atualização automática estiver ativada, a playlist será atualizada sempre que iniciares a aplicação.",
+                "AUTO_UPDATE_WEB_DESCRIPTION": "Com a atualização automática ativa, a lista de reprodução é atualizada a cada 12 horas enquanto a aplicação está aberta. As atualizações em falta são efetuadas quando regressar.",
                 "XTREAM_REFRESH_LIVE_ON_STARTUP": "Atualizar canais em direto ao iniciar",
                 "CUSTOM_USER_AGENT": "Alguns fornecedores de IPTV exigem um User-Agent específico para reproduzir a playlist.",
                 "EXPORT_PLAYLIST": "Exportar playlist como m3u",
